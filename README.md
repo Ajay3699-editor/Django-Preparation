@@ -1,92 +1,56 @@
-Day 1:
+@ -0,0 +1,55 @@
+# Django From Scratch
 
-Part 1: 
-Process and What Changes at Each Step
+A Django project built from zero, documented day by day.
 
-Step 1: Check Python
-bash/Terminal
-python --version
-Expected: Python 3.12.3
-What changes: Nothing is created. This only confirms your environment is ready.
+## What is Django?
+Django is a Python web framework used to build secure, scalable web applications quickly. It follows the principle **"batteries included"**: authentication, admin panel, database handling, and security come built in, so you don't have to assemble them yourself.
 
-Step 2: Install Django
-bash/Terminal
-pip install django
-django --version
-Now Django Install Successfully
+## Main Purpose
+- Build complete web applications and APIs faster, with less code
+- Handle common needs out of the box: user login, database, forms, admin dashboard
+- Keep projects organized with a clear, standard structure
+- Stay secure by default (protection against SQL injection, XSS, CSRF)
 
-Step 3:Create the folder on the desktop with Name"Demo.Django"
+## How Django is Different
 
-Step 3: Install Django
-bash/Terminal
-pip install django
-django --version
-Now Django Install Successfully
+| Framework | Approach | Difference from Django |
+|---|---|---|
+| **Django** (Python) | Full-stack, everything built in | Faster to build complete apps |
+| **Flask** (Python) | Minimal, you add everything yourself | More freedom, more setup work |
+| **Express** (Node.js) | Minimal, flexible | Needs many extra packages for login, ORM, admin |
+| **Spring Boot** (Java) | Enterprise-grade, heavier | More configuration, longer setup |
+| **Laravel** (PHP) | Full-featured, similar idea | Same philosophy, different language |
 
+**In short:** Flask gives you the parts, Django gives you the finished car.
 
-Step 4: Create the project
-In Terminal,
-By clicking the "cmd" in folder(Demo.Django) path, it navigates to terminal. 
-Now create the file/Project.
-Cmd prompt - django-admin startproject ProjectName 
-and get inside of file/project by cmd prompt - cd Project Nme
-Step 4.1:
-Now create on application and then our project structure is ready.
-cmd prompt - python manage.py startapp application name.
-Structure created:
+## Real-World Examples
+Companies known to use Django:
+- **Instagram:** handles very large user traffic
+- **Pinterest:** early backend built on Django
+- **Mozilla:** many of its web properties
+- **Disqus:** comment platform serving millions of sites
+- **The Washington Post:** news publishing
 
-Project_name/
-├── manage.py
-├── config/
-│   ├── __init__.py
-│   ├── settings.py
-│   ├── urls.py
-│   ├── asgi.py
-│   └── wsgi.py
-└── core/
-    ├── migrations/
-    ├── __init__.py
-    ├── admin.py
-    ├── apps.py
-    ├── models.py
-    ├── tests.py
-    └── views.py
+## Why I Chose Django
+- Python is beginner-friendly and in high demand
+- Covers the full web stack in one framework
+- Strong for both web development and AI/ML backends
 
-File Purpose
+## Journey
 
-manage.py	Command-line tool to run the server, migrate, create apps
-__init__.py	Marks the folder as a Python package
-settings.py	All configuration: database, installed apps, templates, static files
-urls.py	Maps URLs to views
-asgi.py	Entry point for async servers
-wsgi.py	Entry point for traditional production servers
+| Day | Topic | Folder |
+|---|---|---|
+| Day 1 | Project setup: Python check, Django install, project and app creation, migrations, first server run | [Day1](./Day1) |
+| Day 2 | Coming soon | |
 
-core/
-├── migrations/
-│   └── __init__.py
-├── __init__.py
-├── admin.py
-├── apps.py
-├── models.py
-├── tests.py
-└── views.py
+## How to Use This Repo
+- Open the **Day1** folder to see the full setup steps and commands.
+- Use it to **check your preparation and clear your doubts** about starting a Django project.
+- Follow each day in order, since every day builds on the previous one.
 
-File Purpose
+## Tech Used
+Python 3.12.3 · Django · SQLite
 
-migrations/	Stores database change history (empty until you run makemigrations)
-admin.py	Registers models in the admin panel
-apps.py	App configuration
-models.py	Database tables, written as Python classes
-tests.py	Test cases
-views.py	Logic that handles requests and returns responses
-
-Important: 
-After creation of application/app.Save/Migrate the file to run in server
-cmd prompt - python manage.py migrate
-
-Step 5: Run the server
-bash/Terminal
-
-cmd prompt - python manage.py runserver
-What changes: db.sqlite3 is created. Built-in tables (users, sessions, admin) are set up.
-Check: Open http://127.0.0.1:8000/ and you should see the Django welcome page.
+## Author
+Ajaybabu · [LinkedIn](#) · [Portfolio](#)
