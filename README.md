@@ -1,18 +1,29 @@
-@ -0,0 +1,55 @@
-# Django From Scratch
+<div align="center">
 
-A Django project built from zero, documented day by day.
+<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=6,11,20&height=180&section=header&text=Django%20From%20Scratch&fontSize=42&fontColor=fff&animation=twinkling">
 
-## What is Django?
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=700&size=22&pause=1000&color=00D9FF&center=true&vCenter=true&width=650&lines=Building+Django+from+zero;Documented+day+by+day;From+setup+to+deployment" alt="Typing SVG" />
+
+![Python](https://img.shields.io/badge/Python_3.12.3-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Django](https://img.shields.io/badge/Django-092E20?style=for-the-badge&logo=django&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-07405E?style=for-the-badge&logo=sqlite&logoColor=white)
+
+</div>
+
+---
+
+## 🧠 What is Django?
 Django is a Python web framework used to build secure, scalable web applications quickly. It follows the principle **"batteries included"**: authentication, admin panel, database handling, and security come built in, so you don't have to assemble them yourself.
 
-## Main Purpose
+## 🎯 Main Purpose
 - Build complete web applications and APIs faster, with less code
 - Handle common needs out of the box: user login, database, forms, admin dashboard
 - Keep projects organized with a clear, standard structure
 - Stay secure by default (protection against SQL injection, XSS, CSRF)
 
-## How Django is Different
+---
+
+## ⚔️ How Django is Different
 
 | Framework | Approach | Difference from Django |
 |---|---|---|
@@ -24,33 +35,45 @@ Django is a Python web framework used to build secure, scalable web applications
 
 **In short:** Flask gives you the parts, Django gives you the finished car.
 
-## Real-World Examples
-Companies known to use Django:
+## 🌍 Real-World Examples
 - **Instagram:** handles very large user traffic
 - **Pinterest:** early backend built on Django
 - **Mozilla:** many of its web properties
 - **Disqus:** comment platform serving millions of sites
 - **The Washington Post:** news publishing
 
-## Why I Chose Django
+## 💡 Why I Chose Django
 - Python is beginner-friendly and in high demand
 - Covers the full web stack in one framework
 - Strong for both web development and AI/ML backends
 
-## Journey
+---
 
-| Day | Topic | Folder |
+## 🗓️ Journey
+
+| Day | Topic | Link |
 |---|---|---|
-| Day 1 | Project setup: Python check, Django install, project and app creation, migrations, first server run | [Day1](./Day1) |
+| [Day 1](./Day1/README.md) | Project setup: Python check, Django install, project and app creation, migrations, first server run | [Open Day 1](./Day1/README.md) |
 | Day 2 | Coming soon | |
 
-## How to Use This Repo
+## 📌 How to Use This Repo
 - Open the **Day1** folder to see the full setup steps and commands.
 - Use it to **check your preparation and clear your doubts** about starting a Django project.
 - Follow each day in order, since every day builds on the previous one.
 
-## Tech Used
-Python 3.12.3 · Django · SQLite
+---
 
-## Author
-Ajaybabu · [LinkedIn](#) · [Portfolio](#)
+## 🌐 Connect With Me
+
+<div align="center">
+
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-%230077B5.svg?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/ajaybabu-kante/)
+[![GitHub](https://img.shields.io/badge/GitHub-%23121011.svg?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Ajay3699-editor)
+[![Portfolio](https://img.shields.io/badge/Portfolio-%23000000.svg?style=for-the-badge&logo=vercel&logoColor=white)](https://interactive-portfolio-sigma-nine.vercel.app/)
+[![Gmail](https://img.shields.io/badge/Gmail-D14836?style=for-the-badge&logo=gmail&logoColor=white)](mailto:ajaybabukante3699@gmail.com)
+
+**Ajay Babu Kante**
+
+</div>
+
+<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=6,11,20&height=100&section=footer" width="100%">
