@@ -1,0 +1,138 @@
+# Day 2: Models and Admin Panel (MVT)
+
+## What is this?
+Day 2 covers creating a database table in Django using a **model**, then managing its data from the **admin panel**.
+
+## Why is it important?
+Every real application stores data (students, products, orders). Models are how Django creates and manages that data without writing SQL by hand.
+
+## Key Terms
+| Term | Meaning |
+|---|---|
+| **MVT** | Model, View, Template: Django's architecture. Day 2 covers the **Model** part |
+| **Model** | A Python class that becomes a database table |
+| **Field** | A variable inside a model that becomes a column (name, age) |
+| **Migration** | A file that records database changes, created from the model |
+| **Superuser** | The admin account that can manage all data |
+
+---
+
+## Steps
+
+### Step 1: Create the model
+Open `models.py` inside your app and write:
+
+```python
+from django.db import models
+
+class Student(models.Model):
+    name = models.CharField(max_length=100)
+    age = models.IntegerField()
+```
+
+**Code explained:**
+
+| Word | Meaning |
+|---|---|
+| `from django.db import models` | Imports Django's `models` module. It holds everything a table needs: the base class and the field types |
+| `class` | Python keyword to define a class |
+| `Student` | The class name, which becomes the **table name** |
+| `models.Model` | The parent class that gives the class database powers, so Django treats it as a table |
+| `name`, `age` | Field names, which become **column names** |
+| `models.CharField` | Column type for **characters** (text): names, cities, emails |
+| `max_length=100` | Maximum characters allowed (required for `CharField`) |
+| `models.IntegerField` | Column type for **integers** (whole numbers): age, salary, marks |
+
+**Why we write `models.` before `CharField` and `IntegerField`:**
+- `Model`, `CharField` and `IntegerField` all live inside the `models` module.
+- We import `models` once, then reach each item through it: `models.Model`, `models.CharField`, `models.IntegerField`.
+- Without the import, Python cannot find them and gives an error.
+
+**Which field to use:**
+
+| Data | Field |
+|---|---|
+| Name, city, email (text) | `CharField` |
+| Age, salary, marks (numbers) | `IntegerField` |
+
+**What changes:** Nothing in the database yet. This is only the blueprint.
+
+> Make sure your app is listed in `INSTALLED_APPS` in `settings.py`, otherwise Django ignores the model.
+
+### Step 2: Make migrations
+```bash
+python manage.py makemigrations
+```
+- **Why:** The database does not understand Python, it understands SQL. This command reads your model and prepares a migration file with the instructions.
+- **What changes:** A file like `0001_initial.py` appears inside the app's `migrations/` folder.
+
+### Step 3: Apply migrations
+```bash
+python manage.py migrate
+```
+- **Why:** This runs the migration file and creates the table in the database.
+- **What changes:** The `Student` table is created in `db.sqlite3`.
+
+### Step 4: Create the admin account
+```bash
+python manage.py createsuperuser
+```
+It asks for:
+1. Username
+2. Email
+3. Password
+4. Password again (confirm)
+
+- **What changes:** An admin user is saved in the database.
+
+### Step 5: Register the model in the admin panel
+Open `admin.py` inside your app and write:
+
+```python
+from django.contrib import admin
+from appname.models import Student
+
+admin.site.register(Student)
+```
+
+**Code explained:**
+
+| Word | Meaning |
+|---|---|
+| `from django.contrib import admin` | Imports Django's admin tools |
+| `from appname.models` | Looks in the `models.py` file of your app (replace `appname` with your app name) |
+| `import Student` | Brings in the model (table) we created |
+| `admin.site.register(Student)` | Adds the table to the admin panel so we can manage it |
+
+### Step 6: Run the server and test
+```bash
+python manage.py runserver
+```
+1. Open `http://127.0.0.1:8000/admin`
+2. Log in with the superuser account
+3. Click **Students**
+4. Test these actions:
+   - **Add:** create a new student
+   - **Update:** edit an existing student
+   - **Delete:** remove a student
+
+---
+
+## Workflow Summary
+```
+models.py  →  makemigrations  →  migrate  →  admin.py  →  runserver
+(blueprint)   (instructions)     (table)     (register)    (manage data)
+```
+
+> Any time you change `models.py`, run `makemigrations` and `migrate` again.
+
+## What I Did
+- [x] Created a model (`Student`)
+- [x] Ran `makemigrations`
+- [x] Ran `migrate`
+- [x] Created a superuser
+- [x] Registered the model in `admin.py`
+- [x] Added, updated, and deleted data from the admin panel
+
+## Next: Day 3
+**Views:** create the first view and connect it to a URL.
