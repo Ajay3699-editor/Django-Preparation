@@ -53,8 +53,8 @@ Django is a Python web framework used to build secure, scalable web applications
 
 | Day | Topic | Link |
 |---|---|---|
-| [Day 1](./Day1/README.md) | Project setup: Python check, Django install, project and app creation, migrations, first server run | [Open Day 1](./Day1/README.md) |
-| [Day 2](./Day2/README.md) | Models (MVT): create a table, migrations, superuser, admin panel | [Open Day 2](./Day2/README.md) |
+| [Day 1](./Day1/README.md) | Project setup: Python check, Django install, project and app creation, migrations, first server run | [Open Day 1](./Day1) |
+| [Day 2](./Day2/README.md) | Models (MVT): create a table, migrations, superuser, admin panel | [Open Day 2](./Day2) |
 | Day 3 | Coming soon | |
 
 ## 📌 How to Use This Repo
