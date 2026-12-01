@@ -1,0 +1,116 @@
+# Day 3: Views (Plain Text Response)
+
+## What is this?
+Day 3 covers **views**, and how to show plain text in the browser using a view and a URL.
+
+## What is a View? (Simple Definition)
+A view is a Python function that holds the logic behind what the user sees in the browser. It receives a request from the browser and sends back a response.
+
+```
+Browser  →  Request  →  URL  →  View  →  Response  →  Browser
+```
+
+## Why is it important?
+Every page, message, or API response in a Django app comes from a view. Without views, the browser has nothing to show.
+
+## Key Terms
+| Term | Meaning |
+|---|---|
+| **View** | A function that handles a request and returns a response |
+| **Request** | What the browser sends to Django when we open a link |
+| **Response** | What Django sends back to the browser |
+| **HttpResponse** | A Django class used to send a plain text (or HTML) response |
+| **Endpoint** | The part of the URL after the server address that points to one specific view |
+| **URL pattern** | A rule in `urls.py` that connects an endpoint to a view |
+
+## What is an Endpoint?
+An endpoint is a specific address (path) added after the server link. Each endpoint opens one particular view.
+
+**Example:**
+```
+http://127.0.0.1:8000/end/
+                      └── endpoint
+```
+Here `end/` is the endpoint. Opening it in the browser runs the view connected to it.
+
+---
+
+## Steps
+
+### Step 1: Write the view in `views.py`
+Open `views.py` inside your app and write:
+
+```python
+from django.http import HttpResponse
+
+def employee(request):
+    return HttpResponse('this is ajay')
+```
+
+**Code explained:**
+
+| Word | Meaning |
+|---|---|
+| `from django.http import HttpResponse` | Imports the `HttpResponse` class from Django's `http` module |
+| `HttpResponse` | The class that sends a response back to the browser. We use it to show plain text |
+| `def` | Python keyword to create a function |
+| `employee` | The function (view) name. We use this name later in `urls.py` |
+| `request` | The parameter that receives the browser's request. To see text in the browser, the browser first makes a request, and the function takes it as input |
+| `return` | Sends the result back from the function. Without `return`, the browser gets no response |
+| `'this is ajay'` | The plain text we pass to `HttpResponse`. This is what appears in the browser |
+
+**In short:** The browser sends a **request**, the function receives it as `request`, and `HttpResponse` with `return` sends the plain text back as the **response**.
+
+### Step 2: Connect the view in `urls.py`
+The function is written in `views.py`, so we call it from `urls.py`. Open `urls.py` and write:
+
+```python
+from django.contrib import admin
+from django.urls import path
+from appname import views
+
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    path('end/', views.employee),
+]
+```
+
+**Code explained:**
+
+| Word | Meaning |
+|---|---|
+| `from appname import views` | Imports the `views.py` file of our app (replace `appname` with your app name) |
+| `urlpatterns` | The list that holds all URL rules of the project |
+| `path` | Function that creates one URL rule |
+| `'end/'` | The **endpoint**. This is the text we type after the server link |
+| `views.employee` | The view (function) that runs when this endpoint is opened. We write it without brackets |
+
+### Step 3: Run the server and test
+```bash
+python manage.py runserver
+```
+Add the endpoint after the server link:
+
+```
+http://127.0.0.1:8000/end/
+```
+
+**Result:** The browser shows the plain text:
+```
+this is ajay
+```
+
+---
+
+## Workflow Summary
+```
+views.py (write function)  →  urls.py (add endpoint)  →  runserver  →  open /end/
+```
+
+## What I Did
+- [x] Learned what a view is
+- [x] Wrote a view that returns plain text (`HttpResponse`)
+- [x] Connected the view to an endpoint in `urls.py`
+- [x] Ran the server and opened the endpoint in the browser
+
+To be added.
