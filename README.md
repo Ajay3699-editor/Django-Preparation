@@ -53,13 +53,14 @@ Django is a Python web framework used to build secure, scalable web applications
 
 | Day | Topic | Link |
 |---|---|---|
-| [Day 1](./Day1/README.md) | Project setup: Python check, Django install, project and app creation, migrations, first server run | [Open Day 1](./Day1/README.md) |
-| [Day 2](./Day2/README.md) | Models (MVT): create a table, migrations, superuser, admin panel | [Open Day 2](./Day2/README.md) |
-| [Day 3](./Day3/README.md) | Views: return plain text using HttpResponse and an endpoint in urls.py | [Open Day 3](./Day3/README.md) |
-| Day 4 | Coming soon | |
+| [Day 1](./Day1) | Project setup: Python check, Django install, project and app creation, migrations, first server run | [Open Day 1](./Day1) |
+| [Day 2](./Day2) | Models (MVT): create a table, migrations, superuser, admin panel | [Open Day 2](./Day2) |
+| [Day 3](./Day3) | Views: return plain text using HttpResponse and an endpoint in urls.py | [Open Day 3](./Day3) |
+| [Day 4](./Day4) | Templates: show an HTML page using render, the templates folder, and settings.py | [Open Day 4](./Day4) |
+| Day 5 | Coming soon | |
 
 ## 📌 How to Use This Repo
-- Open the **Day1**, **Day2** and **Day3** folders to see the full steps and commands.
+- Open the **Day1** to **Day4** folders to see the full steps and commands.
 - Use it to **check your preparation and clear your doubts** about starting a Django project.
 - Follow each day in order, since every day builds on the previous one.
 
