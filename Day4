@@ -1,0 +1,167 @@
+# Day 4: Templates
+
+## What is this?
+Day 4 covers **templates**, and how to show an HTML page in the browser using a template, a view, and a URL.
+
+## What is a Template? (Simple Definition)
+A template is an HTML file that decides how a page looks in the browser. The view picks the template, and Django sends it to the browser as the response.
+
+```
+Browser  →  Request  →  URL  →  View  →  Template (HTML)  →  Response  →  Browser
+```
+
+## Why is it important?
+`HttpResponse` can only send plain text. Real websites need headings, buttons, images, and layouts. Templates make that possible by letting us write full HTML pages.
+
+## Key Terms
+| Term | Meaning |
+|---|---|
+| **Template** | An HTML file that Django shows in the browser |
+| **render** | A Django function that loads a template and returns it as the response |
+| **DIRS** | The setting in `settings.py` that tells Django where to look for template folders |
+| **Endpoint** | The part of the URL after the server address that opens one specific view |
+
+---
+
+## Steps
+
+### Step 1: Create the templates folder
+The folder must be created in the **project root**, in the same place as `manage.py`.
+
+```bash
+mkdir templates
+```
+
+**What changes:** An empty `templates` folder appears next to `manage.py`.
+
+```
+ProjectName/
+├── manage.py
+├── templates/        <- new folder
+├── ProjectName/
+└── AppName/
+```
+
+### Step 2: Create an HTML file
+Inside the `templates` folder, create a file named `task.html` and write:
+
+```html
+<h1>read for deploy</h1>
+```
+
+**What changes:** The page content is ready. The `<h1>` tag creates a main heading.
+
+### Step 3: Configure the templates folder in `settings.py`
+Open `settings.py`, find the `TEMPLATES` list, and update the `DIRS` line:
+
+```python
+TEMPLATES = [
+    {
+        'BACKEND': 'django.template.backends.django.DjangoTemplates',
+        'DIRS': [BASE_DIR / 'templates'],
+        'APP_DIRS': True,
+        ...
+    },
+]
+```
+
+**Important:** If this step is skipped, Django cannot find the template, so it will not open and gives a `TemplateDoesNotExist` error.
+
+**Code explained:**
+
+| Word | Meaning |
+|---|---|
+| `TEMPLATES` | The setting that controls how Django handles templates |
+| `DIRS` | The list of folders where Django looks for template files |
+| `BASE_DIR` | The path of the project root (where `manage.py` is) |
+| `'templates'` | The name of our folder. It must match the folder name exactly |
+
+### Step 4: Write the view in `views.py`
+Open `views.py` inside your app and write:
+
+```python
+from django.shortcuts import render
+
+def task(request):
+    return render(request, 'task.html')
+```
+
+**Code explained:**
+
+| Word | Meaning |
+|---|---|
+| `from django.shortcuts import render` | Imports the `render` function from Django's `shortcuts` module |
+| `def` | Python keyword to create a function |
+| `task` | The view name. We use this name later in `urls.py` |
+| `request` | The parameter that receives the browser's request |
+| `return` | Sends the result back to the browser |
+| `render` | Loads an HTML template and sends it to the browser as the response |
+| `'task.html'` | The name of the template file Django should show |
+
+**Why `render` and not `HttpResponse`:**
+- `HttpResponse` can only send plain text.
+- `render` shows a full HTML page, so tags like `<h1>` work as real HTML.
+
+### Step 5: Connect the view in `urls.py`
+Open `urls.py` and write:
+
+```python
+from django.contrib import admin
+from django.urls import path
+from appname import views
+
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    path('task/', views.task),
+]
+```
+
+**Code explained:**
+
+| Word | Meaning |
+|---|---|
+| `from appname import views` | Imports the `views.py` file of our app (replace `appname` with your app name) |
+| `path` | Creates one URL rule |
+| `'task/'` | The **endpoint**, which is the text we type after the server link |
+| `views.task` | The view that runs when this endpoint is opened (no brackets) |
+
+### Step 6: Run the server and test
+```bash
+python manage.py runserver
+```
+Open the endpoint in the browser:
+
+```
+http://127.0.0.1:8000/task/
+```
+
+**Result:** The browser shows a large heading:
+
+# read for deploy
+
+---
+
+## Workflow Summary
+```
+create templates folder  →  create task.html  →  configure DIRS  →  views.py (render)  →  urls.py (endpoint)  →  runserver
+```
+
+## HttpResponse vs render
+
+| | HttpResponse | render |
+|---|---|---|
+| Output | Plain text only | Full HTML page |
+| Uses a template file | No | Yes |
+| Example | `HttpResponse('hello')` | `render(request, 'task.html')` |
+
+## What I Did
+- [x] Learned what a template is
+- [x] Created the `templates` folder
+- [x] Created an HTML file with an `<h1>` tag
+- [x] Configured the folder in `settings.py`
+- [x] Wrote a view using `render`
+- [x] Connected the view to an endpoint in `urls.py`
+- [x] Ran the server and opened the page
+
+## Next: Day 5
+To be added.
