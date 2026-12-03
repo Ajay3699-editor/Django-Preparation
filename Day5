@@ -1,0 +1,226 @@
+# Day 5: CRUD Operations (Part 1: Create)
+
+## What is CRUD?
+Not everyone can open the admin page. Normal users need their own way to work with data through the website. These actions are called **CRUD**:
+
+| Letter | Action | Meaning |
+|---|---|---|
+| **C** | Create | Add new data |
+| **R** | Read | View existing data |
+| **U** | Update | Change existing data |
+| **D** | Delete | Remove data |
+
+**Day 5 covers: C (Create).**
+
+## Why is it important?
+Almost every real application (login, signup, orders, student records) is built on CRUD. Create is the first step: getting data from the user into the database.
+
+## Key Terms
+| Term | Meaning |
+|---|---|
+| **Form** | A web page section that collects data from the user |
+| **ModelForm** | A Django class that builds a form automatically from a model |
+| **POST** | A request type that sends data to the server to be saved |
+| **GET** | A request type that only asks the server to show a page |
+| **CSRF token** | A hidden security code that protects the form from fake submissions |
+
+## Why use a Django Form?
+Writing every HTML input by hand for a large table takes a lot of time. A Django form is generated from the model, so it saves time and stays in sync with the table.
+
+## How a Form Works
+```
+Open page (GET)  →  Empty form shown
+Fill and submit (POST)  →  View checks data  →  Saved in database  →  Empty form shown again
+```
+
+---
+
+## Steps
+
+### Step 1: Create the model in `models.py`
+```python
+from django.db import models
+
+class Employee(models.Model):
+    name = models.CharField(max_length=100)
+    age = models.IntegerField()
+
+    def __str__(self):
+        return self.name
+```
+
+**Code explained:**
+
+| Word | Meaning |
+|---|---|
+| `from django.db import models` | Imports Django's `models` module, which holds the base class and field types |
+| `class Employee` | The class name, which becomes the **table name** |
+| `models.Model` | The parent class that makes the class a database table |
+| `name`, `age` | Field names, which become **column names** |
+| `models.CharField` | Column for text (characters) |
+| `max_length=100` | Maximum characters allowed (required for `CharField`) |
+| `models.IntegerField` | Column for whole numbers, so use it for age |
+| `__str__` | Shows the employee's name instead of "Employee object (1)" |
+
+Then create the table:
+```bash
+python manage.py makemigrations
+python manage.py migrate
+```
+
+### Step 2: Create `forms.py` in the app
+Django does not create this file. Create it yourself inside the app folder, next to `models.py`. It starts empty, so every import is written by hand.
+
+```python
+from django import forms
+from .models import Employee
+
+class EmployeeForm(forms.ModelForm):
+    class Meta:
+        model = Employee
+        fields = ['name', 'age']
+```
+
+**Code explained:**
+
+| Word | Meaning |
+|---|---|
+| `from django import forms` | Imports Django's form tools |
+| `from .models import Employee` | Imports the `Employee` model from `models.py` in the same app (`.` means "this app") |
+| `class EmployeeForm` | The form class name |
+| `forms.ModelForm` | The parent class that builds a form from a model automatically |
+| `class Meta` | An inner class that gives **settings** to the form (information about the form, not form fields) |
+| `model = Employee` | Tells the form which model (table) to use |
+| `fields = ['name', 'age']` | Tells the form which columns to show as input boxes |
+
+**Correction to a common idea:** `Meta` does not convert the table into a form by itself. `ModelForm` does the converting. `Meta` only tells it **which model** and **which fields** to use.
+
+> Use `fields = '__all__'` to include every field.
+
+### Step 3: Write the view in `views.py`
+```python
+from django.shortcuts import render
+from .forms import EmployeeForm
+
+def create(request):
+    if request.method == 'POST':
+        form = EmployeeForm(request.POST)
+        if form.is_valid():
+            form.save()
+            form = EmployeeForm()
+    else:
+        form = EmployeeForm()
+    return render(request, 'appname/form.html', {'form': form})
+```
+
+**Code explained:**
+
+| Word | Meaning |
+|---|---|
+| `from django.shortcuts import render` | Imports `render`, which shows an HTML template |
+| `from .forms import EmployeeForm` | Imports our form from `forms.py` |
+| `def create(request)` | The view function. `request` carries everything the browser sent |
+| `request.method` | Tells which type of request came in: `GET` or `POST` |
+| `'POST'` | Set when the user clicks the submit button. Data is sent in the request body, not in the URL |
+| `request.POST` | The data the user typed in the form (name, age) |
+| `EmployeeForm(request.POST)` | Fills the form with the submitted data |
+| `form.is_valid()` | Checks the data against the model rules (text length, number type). Returns `True` or `False` |
+| `form.save()` | Saves the data as a new row in the table |
+| `form = EmployeeForm()` | Makes a new **empty** form, so the boxes are cleared after saving |
+| `else:` | Runs for a `GET` request, which is when the page is first opened |
+| `render(request, 'appname/form.html', {'form': form})` | Shows the template and sends the form to it |
+| `{'form': form}` | A dictionary called the **context**. The key (`'form'`) is the name used in the HTML, and the value (`form`) is the Python object |
+
+**Why the view checks `request.method`:** One endpoint does two jobs. Opening the page (`GET`) shows an empty form. Submitting (`POST`) saves the data.
+
+**Why `POST` and not `GET`:** `GET` puts data in the URL (visible, not for saving). `POST` hides data in the request body and is the right choice for creating or changing data.
+
+### Step 4: Create the template `form.html`
+Create the file at `templates/appname/form.html` (folder setup is the same as Day 4, with `BASE_DIR / 'templates'` in `settings.py`).
+
+```html
+<h1>Create Employee</h1>
+
+<form method="POST">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Create</button>
+</form>
+```
+
+**Code explained:**
+
+| Word | Meaning |
+|---|---|
+| `<h1>` | Main heading of the page |
+| `<form>` | HTML tag that wraps all inputs and sends them to the server |
+| `method="POST"` | Sends the data using a POST request |
+| `{% csrf_token %}` | Adds a hidden security code to the form. **CSRF** (Cross-Site Request Forgery) is an attack where another website sends a fake request in your name. Django rejects any POST without this token (error 403) |
+| `{{ form.as_p }}` | Shows the form fields. `as_p` puts each field inside its own `<p>` (paragraph) tag, so every input appears on a separate line |
+| `<button type="submit">` | The button that submits the form |
+
+**What are `{{ }}` and `{% %}`?**
+They belong to the **Django Template Language (DTL)**, which lets HTML use Python data.
+
+| Symbol | Use | Example |
+|---|---|---|
+| `{{ }}` | **Prints** a value from the view | `{{ form.as_p }}` |
+| `{% %}` | Runs a **tag** (logic or instruction) | `{% csrf_token %}` |
+
+`form` inside `{{ }}` is the key we sent from the view as `{'form': form}`.
+
+Other layouts: `form.as_table` (table rows) and `form.as_ul` (list items).
+
+### Step 5: Connect the view in `urls.py`
+App `urls.py`:
+```python
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path('create/', views.create, name='create'),
+]
+```
+
+Project `urls.py` (connect the app once):
+```python
+from django.contrib import admin
+from django.urls import path, include
+
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    path('', include('appname.urls')),
+]
+```
+
+### Step 6: Run and test
+```bash
+python manage.py runserver
+```
+Open:
+```
+http://127.0.0.1:8000/create/
+```
+1. Fill in the name and age.
+2. Click **Create**.
+3. Check the data at `http://127.0.0.1:8000/admin/` under **Employees**.
+
+---
+
+## Workflow Summary
+```
+models.py → makemigrations + migrate → forms.py → views.py → form.html → urls.py → runserver
+(table)      (create table)             (form)      (logic)    (page)       (endpoint)
+```
+
+## What I Did
+- [x] Learned what CRUD is
+- [x] Created the `Employee` model
+- [x] Created `forms.py` using `ModelForm`
+- [x] Wrote the create view (`GET` and `POST`)
+- [x] Created `form.html` with `csrf_token` and `as_p`
+- [x] Connected the endpoint in `urls.py`
+- [x] Saved data through the form
+
+## Next: Day 6
+**Read:** show the saved data on a page.
