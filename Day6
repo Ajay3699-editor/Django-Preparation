@@ -1,0 +1,177 @@
+# Day 5: CRUD (Part 2: Read)
+
+[← Part 1: Create](Day5)
+
+## What is Read?
+Read means **showing the saved data on a web page**. After a user submits the form (Create), Read lets them check what was stored.
+
+## Why is it important?
+Normal users (students, visitors) cannot open the admin page. A Read page is how they see the data. A table keeps the data structured and easy to scan, while plain text looks messy.
+
+## Key Terms
+| Term | Meaning |
+|---|---|
+| **Read** | The "R" in CRUD: viewing saved data |
+| **QuerySet** | The list of rows Django returns from the database |
+| **Context** | The dictionary that sends data from the view to the template |
+| **Template tag** | Code like `{% for %}` that adds logic to HTML |
+| **URL name** | A label for a URL, used with `{% url %}` to build links |
+
+## How Read Works
+```
+Open /read/  →  View gets all Employee rows  →  Sends them to read.html  →  Template shows a table
+```
+
+---
+
+## Steps
+
+### Step 1: Write the view in `task/views.py`
+Add this to the file that already has the `create` view:
+
+```python
+from django.shortcuts import render
+from .models import Employee
+
+def read(request):
+    employees = Employee.objects.all()
+    return render(request, 'task/read.html', {'employees': employees})
+```
+
+**Code explained:**
+
+| Word | Meaning |
+|---|---|
+| `from .models import Employee` | Imports the table (model) created in Part 1 |
+| `def read(request)` | The view function. `request` carries what the browser sent |
+| `Employee.objects` | The manager that talks to the `Employee` table |
+| `.all()` | Gets **every row** from the table. The result is a QuerySet |
+| `employees` | A variable holding all the rows |
+| `render(...)` | Shows the HTML template |
+| `'task/read.html'` | The template file, inside `templates/task/` |
+| `{'employees': employees}` | The context. The key is the name used in HTML, and the value is the Python data |
+
+### Step 2: Create `templates/task/read.html`
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Records</title>
+</head>
+<body>
+    <h1>Employee Records</h1>
+
+    <table border="1">
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Age</th>
+        </tr>
+        {% for employee in employees %}
+        <tr>
+            <td>{{ employee.id }}</td>
+            <td>{{ employee.name }}</td>
+            <td>{{ employee.age }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="3">No records found</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <br>
+    <a href="{% url 'create' %}">Add new employee</a>
+</body>
+</html>
+```
+
+**Code explained:**
+
+| Word | Meaning |
+|---|---|
+| `<table>` | Creates the table. `border="1"` draws lines around cells |
+| `<tr>` | One table row |
+| `<th>` | A heading cell (bold, centered) |
+| `<td>` | A normal data cell |
+| `{% for employee in employees %}` | Loops through every row. `employee` is one row at a time |
+| `{{ employee.name }}` | Prints that column's value for the current row |
+| `{% empty %}` | Runs only when the table has no rows |
+| `{% endfor %}` | Ends the loop. Every `for` needs an `endfor` |
+| `colspan="3"` | Makes one cell stretch across 3 columns |
+| `{% url 'create' %}` | Builds the link to the Create page from its URL name |
+
+### Step 3: Connect the view in `task/urls.py`
+```python
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path('create/', views.create, name='create'),
+    path('read/', views.read, name='reading'),
+]
+```
+
+| Word | Meaning |
+|---|---|
+| `'read/'` | The endpoint: `http://127.0.0.1:8000/read/` |
+| `views.read` | The view that runs (no brackets) |
+| `name='reading'` | A label for this URL, used by `{% url 'reading' %}` |
+
+### Step 4: Add a link on `templates/task/form.html`
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Form</title>
+</head>
+<body>
+    <h1>Create Employee</h1>
+
+    <form method="POST">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Create</button>
+    </form>
+
+    <br>
+    <a href="{% url 'reading' %}">View all records</a>
+</body>
+</html>
+```
+
+| Word | Meaning |
+|---|---|
+| `<a href="...">` | A link. Clicking it opens another page |
+| `{% url 'reading' %}` | Builds the real URL from the name set in `urls.py`. The name must match exactly |
+
+**Why `{% url %}` and not `href="/read/"`:** If the endpoint changes later, `{% url %}` still works, but a typed path breaks.
+
+### Step 5: Run and test
+```bash
+python manage.py runserver
+```
+1. Open `http://127.0.0.1:8000/create/` and add an employee.
+2. Click **View all records**.
+3. The new row appears in the table.
+
+---
+
+## Workflow Summary
+```
+views.py (objects.all) → read.html (table + loop) → urls.py (endpoint + name) → link on form.html → runserver
+```
+
+## What I Did
+- [x] Learned what Read means in CRUD
+- [x] Wrote the `read` view using `Employee.objects.all()`
+- [x] Created `read.html` with a table and a `for` loop
+- [x] Connected the endpoint with a URL name
+- [x] Added links between the Create and Read pages
+
+## Next
+**Update:** change existing records.
