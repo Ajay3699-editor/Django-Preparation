@@ -59,7 +59,8 @@ Django is a Python web framework used to build secure, scalable web applications
 | [Day 4](./Day4) | Templates: show an HTML page using render, the templates folder, and settings.py | [Open Day 4](./Day4) |
 | [Day 5](./Day5) | CRUD (Part 1: Create): collect user data with a Django form, ModelForm, and POST | [Open Day 5](./Day5) |
 | [Day 6](./Day5) | Read: display saved records in a table | [Open Day 6](./Day6) |
-| Day 7 | Coming soon | |
+| [Day 7](./Day7) | CRUD (Update): edit saved records using the id, instance, and a pre-filled form | [Open Day 7](./Day7) |
+| Day 8 | Coming soon | |
 
 ## 📌 How to Use This Repo
 - Open the **Day1** to **Day5** folders to see the full steps and commands.
