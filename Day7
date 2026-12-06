@@ -1,0 +1,200 @@
+# Day 7: CRUD (Update)
+
+## What is Update?
+Update means **changing an existing record**. The user picks a row, sees its current values in a form, edits them, and saves. The same row is changed, and no new row is created.
+
+## Why is it important?
+Data changes over time (a wrong age, a new name). Update lets normal users fix data without opening the admin page.
+
+## How the Record Is Found
+Django adds an `id` column to every table automatically. Each row gets a unique number (1, 2, 3...). Update uses this `id` to find exactly one row.
+
+## Key Terms
+| Term | Meaning |
+|---|---|
+| **Update** | The "U" in CRUD: editing saved data |
+| **id (primary key)** | The unique number Django gives each row |
+| **URL parameter** | A value taken from the URL, like the `5` in `/update/5/` |
+| **instance** | The existing database row that a form is connected to |
+| **redirect** | Sends the browser to a different page |
+
+## Workflow
+```
+1. read.html     Update link carries the row's id
+2. urls.py       Captures the id from the URL
+3. views.py      Finds the row with that id, fills the form
+4. update.html   Shows the form with the old values
+5. Submit        View saves the changes to the same row
+6. redirect      Browser returns to the Read page
+```
+
+---
+
+## Steps
+
+### Step 1: Write the view in `task/views.py`
+```python
+from django.shortcuts import render, redirect, get_object_or_404
+from .models import Employee
+from .forms import EmployeeForm
+
+def update(request, id):
+    employee = get_object_or_404(Employee, id=id)
+    if request.method == 'POST':
+        form = EmployeeForm(request.POST, instance=employee)
+        if form.is_valid():
+            form.save()
+            return redirect('reading')
+    else:
+        form = EmployeeForm(instance=employee)
+    return render(request, 'task/update.html', {'form': form})
+```
+
+**Code explained, with the impact of each part:**
+
+| Word | Meaning | If it is missing |
+|---|---|---|
+| `from django.shortcuts import render, redirect, get_object_or_404` | Imports the three helpers used in this view | `NameError` when the view runs |
+| `def update(request, id)` | The view now takes **two inputs**: `request` (from the browser) and `id` (from the URL) | The view cannot know which row to edit |
+| `id` (parameter) | Receives the number captured by `<int:id>` in `urls.py` | Django raises a `TypeError` because the URL passes an id the view does not accept |
+| `get_object_or_404(Employee, id=id)` | Finds the one row whose `id` matches. In `id=id`, the **left** `id` is the table column and the **right** `id` is the number from the URL | A bad `id` crashes with a server error. With this helper, the user sees a clean 404 page |
+| `employee` | Holds the single row found | The form has no record to edit |
+| `request.method == 'POST'` | `POST` means the user clicked **Update**. `GET` means the page was just opened | The view cannot tell "show the form" from "save the form" |
+| `EmployeeForm(request.POST, instance=employee)` | Fills the form with the **new typed data** (`request.POST`) and connects it to the **existing row** (`instance`) | Without `instance`, `save()` would **create a new row** instead of updating |
+| `form.is_valid()` | Checks the new data against the model rules (text length, number type) | Wrong data could be saved or crash the database |
+| `form.save()` | Writes the changes to the **same row** | Nothing is saved |
+| `redirect('reading')` | Sends the browser to the Read page, using the URL name | The user stays on the form and a refresh could resubmit |
+| `else:` | Runs for `GET` | The page would not know what to show on first open |
+| `EmployeeForm(instance=employee)` | Builds a form **pre-filled with the old values** | The form opens empty and the user must retype everything |
+| `render(request, 'task/update.html', {'form': form})` | Shows the template and sends the form to it | The page would not open |
+
+**Why `return redirect(...)` is inside `if form.is_valid():`**
+If the data is invalid, the view skips the redirect and shows the same form again with error messages. If the redirect were outside the check, invalid data would be thrown away silently.
+
+### Step 2: Create `templates/task/update.html`
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Update Employee</title>
+</head>
+<body>
+    <h1>Update Employee</h1>
+
+    <form method="POST">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Update</button>
+    </form>
+
+    <br>
+    <a href="{% url 'reading' %}">Back to records</a>
+</body>
+</html>
+```
+
+| Word | Meaning | If it is missing |
+|---|---|---|
+| `method="POST"` | Sends the edited data to the server | A `GET` form would put the data in the URL and never save it |
+| `{% csrf_token %}` | Hidden security code | Django rejects the submit with a 403 error |
+| `{{ form.as_p }}` | Shows the pre-filled fields. `form` must match the key sent by the view (`{'form': form}`) | A different name shows an empty page |
+| `<button type="submit">` | Sends the form | Nothing can be submitted |
+| `{% url 'reading' %}` | Link back to the Read page | The user has no way back without the browser's back button |
+
+### Step 3: Connect the view in `task/urls.py`
+```python
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path('create/', views.create, name='create'),
+    path('read/', views.read, name='reading'),
+    path('update/<int:id>/', views.update, name='updating'),
+]
+```
+
+| Word | Meaning | If it is missing |
+|---|---|---|
+| `'update/<int:id>/'` | The endpoint, with a **variable part** | Django cannot match `/update/5/` |
+| `<int:id>` | Captures the number from the URL. `int` allows only whole numbers, and `id` is the name passed to the view | The id never reaches the view. A non-number like `/update/abc/` is rejected with 404 |
+| `views.update` | The view to run (no brackets) | Wrong or no response |
+| `name='updating'` | The label used by `{% url 'updating' x.id %}` | The link in `read.html` fails with `NoReverseMatch` |
+
+The name inside `<int:id>` must be the same as the view's parameter (`id`).
+
+### Step 4: Add the Update link in `templates/task/read.html`
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Records</title>
+</head>
+<body>
+    <h1>Employee Records</h1>
+
+    <table border="1">
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Age</th>
+            <th>Update</th>
+        </tr>
+        {% for employee in employees %}
+        <tr>
+            <td>{{ employee.id }}</td>
+            <td>{{ employee.name }}</td>
+            <td>{{ employee.age }}</td>
+            <td><a href="{% url 'updating' employee.id %}">Update</a></td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="4">No records found</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <br>
+    <a href="{% url 'create' %}">Add new employee</a>
+</body>
+</html>
+```
+
+| Word | Meaning | If it is missing |
+|---|---|---|
+| `<th>Update</th>` and its `<td>` | A new column for the link | No way to start an update |
+| `{% url 'updating' employee.id %}` | Builds `/update/5/` using the URL name **and** the row's id | The link would not know which row to open |
+| `employee.id` | The id of the current row in the loop | The same link would appear for every row |
+
+### Step 5: Run and test
+```bash
+python manage.py runserver
+```
+1. Open `http://127.0.0.1:8000/read/`.
+2. Click **Update** on a row.
+3. Change the name or age and click **Update**.
+4. The Read page shows the changed values in the **same row**.
+
+---
+
+## What Changes in the Database
+| Action | Result |
+|---|---|
+| `EmployeeForm(request.POST)` + `save()` (Create) | A **new row** is added |
+| `EmployeeForm(request.POST, instance=employee)` + `save()` (Update) | The **existing row** is changed |
+
+The only difference is `instance=`.
+
+## What I Did
+- [x] Learned what Update means and how `id` finds a record
+- [x] Wrote the `update` view with `get_object_or_404` and `instance`
+- [x] Created `update.html` with a pre-filled form
+- [x] Added `<int:id>` to the URL pattern
+- [x] Added an Update link with the row's id in `read.html`
+- [x] Edited a record and saw the change in the table
+
+## Next
+**Delete:** remove a record.
