@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=6,11,20&height=180&section=header&text=Django%20From%20Scratch&fontSize=42&fontColor=fff&animation=twinkling">
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:00C9FF,50:0072FF,100:1E3C72&height=180&section=header&text=Django%20From%20Scratch&fontSize=42&fontColor=ffffff&animation=twinkling">
 
-<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=700&size=22&pause=1000&color=00D9FF&center=true&vCenter=true&width=650&lines=Building+Django+from+zero;Documented+day+by+day;From+setup+to+deployment" alt="Typing SVG" />
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=700&size=22&pause=1000&color=00C9FF&center=true&vCenter=true&width=650&lines=Building+Django+from+zero;Documented+day+by+day;From+setup+to+deployment" alt="Typing SVG" />
 
 ![Python](https://img.shields.io/badge/Python_3.12.3-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![Django](https://img.shields.io/badge/Django-092E20?style=for-the-badge&logo=django&logoColor=white)
@@ -57,13 +57,13 @@ Django is a Python web framework used to build secure, scalable web applications
 | [Day 2](./Day2) | Models (MVT): create a table, migrations, superuser, admin panel | [Open Day 2](./Day2) |
 | [Day 3](./Day3) | Views: return plain text using HttpResponse and an endpoint in urls.py | [Open Day 3](./Day3) |
 | [Day 4](./Day4) | Templates: show an HTML page using render, the templates folder, and settings.py | [Open Day 4](./Day4) |
-| [Day 5](./Day5) | CRUD (Part 1: Create): collect user data with a Django form, ModelForm, and POST | [Open Day 5](./Day5) |
-| [Day 6](./Day5) | Read: display saved records in a table | [Open Day 6](./Day6) |
+| [Day 5](./Day5) | CRUD (Read): show saved data in a table using objects.all() and a for loop | [Open Day 5](./Day5) |
 | [Day 7](./Day7) | CRUD (Update): edit saved records using the id, instance, and a pre-filled form | [Open Day 7](./Day7) |
-| Day 8 | Coming soon | |
+| [Day 8](./Day8) | CRUD (Delete): remove a record by id with a confirmation page | [Open Day 8](./Day8) |
+| Day 9 | Coming soon | |
 
 ## 📌 How to Use This Repo
-- Open the **Day1** to **Day5** folders to see the full steps and commands.
+- Open the **Day1** to **Day8** folders to see the full steps and commands.
 - Use it to **check your preparation and clear your doubts** about starting a Django project.
 - Follow each day in order, since every day builds on the previous one.
 
@@ -82,4 +82,4 @@ Django is a Python web framework used to build secure, scalable web applications
 
 </div>
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=6,11,20&height=100&section=footer" width="100%">
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:00C9FF,50:0072FF,100:1E3C72&height=100&section=footer" width="100%">
