@@ -1,0 +1,210 @@
+# Day 8: CRUD (Delete)
+
+## What is Delete?
+Delete means **removing one entire row** from the table. The row is found by its `id`, the same way Update finds it.
+
+## Why is it important?
+Data that is wrong, old, or no longer needed must be removed. Delete completes the CRUD set, so normal users can manage data without the admin page.
+
+## Key Terms
+| Term | Meaning |
+|---|---|
+| **Delete** | The "D" in CRUD: removing a saved row |
+| **id (primary key)** | The unique number that identifies one row |
+| **URL parameter** | A value taken from the URL, like the `5` in `/delete/5/` |
+| **Confirmation page** | A page that asks the user to confirm before deleting |
+| **redirect** | Sends the browser to a different page |
+
+## Workflow
+```
+1. read.html     Delete link carries the row's id
+2. urls.py       Captures the id from the URL
+3. views.py      Finds the row with that id (GET: show confirmation page)
+4. delete.html   Asks "Are you sure?" with a Delete button
+5. Submit (POST) View deletes the row
+6. redirect      Browser returns to the Read page
+```
+
+---
+
+## Steps
+
+### Step 1: Write the view in `task/views.py`
+```python
+from django.shortcuts import render, redirect, get_object_or_404
+from .models import Employee
+
+def delete(request, id):
+    employee = get_object_or_404(Employee, id=id)
+    if request.method == 'POST':
+        employee.delete()
+        return redirect('reading')
+    return render(request, 'task/delete.html', {'employee': employee})
+```
+
+**Code explained, with the impact of each part:**
+
+| Word | Meaning | If it is missing |
+|---|---|---|
+| `from django.shortcuts import render, redirect, get_object_or_404` | Imports the three helpers used here | `NameError` when the view runs |
+| `from .models import Employee` | Imports the table (model) | `NameError`, the view cannot reach the table |
+| `def delete(request, id)` | The view takes **two inputs**: `request` (from the browser) and `id` (from the URL) | The view cannot know which row to delete |
+| `id` (parameter) | Receives the number captured by `<int:id>` in `urls.py` | `TypeError`, because the URL passes an id the view does not accept |
+| `get_object_or_404(Employee, id=id)` | Finds the one row whose `id` matches. In `id=id`, the **left** `id` is the table column and the **right** `id` is the number from the URL | A wrong id crashes with a server error. With this helper, the user sees a clean 404 page |
+| `employee` | Holds the single row found | The view has no row to delete |
+| `request.method == 'POST'` | `POST` means the user clicked the **Delete** button. `GET` means the page was just opened | The view cannot tell "show confirmation" from "delete now" |
+| `employee.delete()` | Removes that row from the database permanently | Nothing is removed |
+| `return redirect('reading')` | Sends the browser to the Read page, using the URL name. The deleted row is gone from the table | The user is left on a page for a row that no longer exists |
+| `render(request, 'task/delete.html', {'employee': employee})` | For `GET`, shows the confirmation page and sends the row to it | The confirmation page would not open |
+| `{'employee': employee}` | The context. The key is the name used in HTML, and the value is the row | The page cannot show which record is about to be deleted |
+
+**Why delete only on `POST`:**
+- Opening a link is a `GET` request. If `GET` deleted the row, a search engine, a browser preview, or an accidental click could remove data.
+- `POST` happens only when the user presses the **Delete** button in the form, so it is a deliberate action.
+
+**Difference from Update:**
+
+| | Update | Delete |
+|---|---|---|
+| Needs a form class | Yes (`EmployeeForm`) | No |
+| `instance=` | Yes | No |
+| Final action | `form.save()` | `employee.delete()` |
+| Template shows | A pre-filled form | A confirmation message |
+
+### Step 2: Create `templates/task/delete.html`
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delete Employee</title>
+</head>
+<body>
+    <h1>Are you sure you want to delete?</h1>
+    <p>ID: {{ employee.id }} | Name: {{ employee.name }} | Age: {{ employee.age }}</p>
+
+    <form method="POST">
+        {% csrf_token %}
+        <button type="submit">Delete</button>
+    </form>
+
+    <br>
+    <a href="{% url 'reading' %}">Cancel</a>
+</body>
+</html>
+```
+
+| Word | Meaning | If it is missing |
+|---|---|---|
+| `<h1>` | The confirmation question | The user does not know what the page asks |
+| `{{ employee.name }}` | Prints the details of the row to be deleted. `employee` must match the key from the view | The user cannot see which record they are deleting |
+| `method="POST"` | Sends a `POST` request when the button is pressed | A `GET` form would never reach `employee.delete()` |
+| `{% csrf_token %}` | Hidden security code | Django rejects the submit with a 403 error |
+| `<button type="submit">` | Sends the form, which triggers the delete | The user cannot confirm |
+| `<a href="{% url 'reading' %}">Cancel</a>` | Goes back without deleting | The user has no way to cancel except the browser's back button |
+
+The form has no input fields. The `id` is already in the page's URL, so the view knows the row.
+
+### Step 3: Connect the view in `task/urls.py`
+```python
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path('create/', views.create, name='create'),
+    path('read/', views.read, name='reading'),
+    path('update/<int:id>/', views.update, name='updating'),
+    path('delete/<int:id>/', views.delete, name='deleting'),
+]
+```
+
+| Word | Meaning | If it is missing |
+|---|---|---|
+| `'delete/<int:id>/'` | The endpoint, with a **variable part** for the id | Django cannot match `/delete/5/` |
+| `<int:id>` | Captures the number from the URL. `int` allows only whole numbers, and `id` is the name passed to the view | The id never reaches the view. Non-numbers like `/delete/abc/` are rejected with 404 |
+| `views.delete` | The view to run (no brackets) | Wrong or no response |
+| `name='deleting'` | The label used by `{% url 'deleting' employee.id %}` | The link in `read.html` fails with `NoReverseMatch` |
+
+Check for a **comma after each `path(...)` line**. A missing comma is a syntax error.
+
+### Step 4: Add the Delete link in `templates/task/read.html`
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Records</title>
+</head>
+<body>
+    <h1>Employee Records</h1>
+
+    <table border="1">
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Age</th>
+            <th>Update</th>
+            <th>Delete</th>
+        </tr>
+        {% for employee in employees %}
+        <tr>
+            <td>{{ employee.id }}</td>
+            <td>{{ employee.name }}</td>
+            <td>{{ employee.age }}</td>
+            <td><a href="{% url 'updating' employee.id %}">Update</a></td>
+            <td><a href="{% url 'deleting' employee.id %}">Delete</a></td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="5">No records found</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <br>
+    <a href="{% url 'create' %}">Add new employee</a>
+</body>
+</html>
+```
+
+| Word | Meaning | If it is missing |
+|---|---|---|
+| `<th>Delete</th>` and its `<td>` | A new column for the link | No way to start a delete |
+| `{% url 'deleting' employee.id %}` | Builds `/delete/5/` using the URL name **and** the row's id | The link would not know which row to delete |
+| `employee.id` | The id of the current row in the loop | The same link would appear for every row |
+| `colspan="5"` | The empty-table message stretches across all 5 columns | The message squeezes into one cell |
+
+### Step 5: Run and test
+```bash
+python manage.py runserver
+```
+1. Open `http://127.0.0.1:8000/read/`.
+2. Click **Delete** on a row.
+3. The confirmation page shows that record's details.
+4. Click **Delete**. The Read page opens and the row is gone.
+5. Test **Cancel**. The row stays.
+
+---
+
+## Complete CRUD
+
+| Letter | Action | Day | View | Endpoint |
+|---|---|---|---|---|
+| C | Create | 5 | `create` | `create/` |
+| R | Read | 5 | `read` | `read/` |
+| U | Update | 7 | `update` | `update/<int:id>/` |
+| D | Delete | 8 | `delete` | `delete/<int:id>/` |
+
+## What I Did
+- [x] Learned what Delete means and how `id` finds the row
+- [x] Wrote the `delete` view with `get_object_or_404` and `.delete()`
+- [x] Deleted only on `POST`, after a confirmation page
+- [x] Created `delete.html` with a Delete button and a Cancel link
+- [x] Added `<int:id>` to the URL pattern
+- [x] Added a Delete link with the row's id in `read.html`
+- [x] Completed all four CRUD operations
+
+## Next
+Add user login, so only the right people can change data, or build a full project using CRUD.
