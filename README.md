@@ -69,7 +69,7 @@ Django is a Python web framework used to build secure, scalable web applications
 
 ---
 
-## 🌐 Connect With Me
+## 🌐 Connect With Me:
 
 <div align="center">
 
