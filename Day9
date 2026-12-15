@@ -1,0 +1,435 @@
+# Day 9: Advanced Templates
+
+## What is this?
+Day 9 goes beyond a single plain HTML page. It covers:
+- **Static files** (CSS) linked to templates
+- **Bootstrap** for ready-made styling
+- A **template folder** with subfolders
+- **Conditions** in templates (`{% if %}` / `{% else %}`)
+- A small multi-page app: Home, Add Employee, Employee List
+
+## Why is it important?
+Real websites have many pages, shared styling, and logic that changes the page depending on the data. These tools make pages look professional and react to data.
+
+## Key Terms
+| Term | Meaning |
+|---|---|
+| **Static files** | Files that do not change: CSS, JavaScript, images |
+| `{% load static %}` | Turns on the static file tools inside a template |
+| `{% static 'main.css' %}` | Builds the correct path to a static file |
+| **Bootstrap** | A ready-made CSS library with styled buttons, grids, and tables |
+| **CDN** | A hosted link that loads a library, so nothing is downloaded |
+| `{% if %}` / `{% else %}` | Shows different HTML depending on a condition |
+| `{% for %}` | Repeats HTML for every item in a list |
+| `{% url 'name' %}` | Builds a link from a URL name |
+
+## Project Structure
+```
+advanced/                      (project root)
+├── manage.py
+├── db.sqlite3                 (do not commit)
+├── advanced/                  (project settings)
+│   ├── settings.py
+│   ├── urls.py
+│   ├── asgi.py
+│   └── wsgi.py
+├── static/
+│   └── main.css
+├── template/
+│   └── files/
+│       ├── index.html
+│       ├── add.html
+│       └── see.html
+└── testapp/
+    ├── models.py
+    ├── form.py
+    ├── views.py
+    ├── urls.py                (new, created in Step 5)
+    ├── admin.py
+    └── migrations/
+```
+
+## Workflow
+```
+models.py → migrate → index.html + view → add.html + form + view → see.html + view → urls.py → settings.py → main.css
+```
+
+---
+
+## Step 1: Create the model (`testapp/models.py`)
+```python
+from django.db import models
+
+class datapoint(models.Model):
+    name = models.CharField(max_length=100)
+    age = models.IntegerField()
+    designation = models.CharField(max_length=100)
+    experience = models.CharField(max_length=50)
+```
+
+| Word | Meaning |
+|---|---|
+| `datapoint` | The class name, which becomes the **table name** |
+| `models.Model` | The parent class that makes it a database table |
+| `name`, `designation`, `experience` | Text columns (`CharField`) |
+| `max_length` | Maximum characters allowed |
+| `age` | Number column (`IntegerField`) |
+
+Create the table:
+```bash
+python manage.py makemigrations
+python manage.py migrate
+```
+
+---
+
+## Step 2: Home page (`template/files/index.html`)
+```html
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Datapoint</title>
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'main.css' %}">
+</head>
+<body>
+
+    <div class="container text-center">
+        <h1>Welcome to Datapoint</h1>
+        <p>The Employee List</p>
+
+        <a class="btn btn-primary" href="{% url 'add' %}">ADD</a>
+        <a class="btn btn-primary" href="{% url 'see' %}">LIST OF EMPLOYEES</a>
+    </div>
+
+</body>
+</html>
+```
+
+| Word | Meaning |
+|---|---|
+| `{% load static %}` | Must come before any `{% static %}` tag |
+| Bootstrap `<link>` | Loads Bootstrap from the CDN |
+| `{% static 'main.css' %}` | Path to our own CSS file. It is loaded **after** Bootstrap, so our styles can override it |
+| `class="container"` | Bootstrap box that centers the content with side margins |
+| `class="text-center"` | Centers the text |
+| `class="btn btn-primary"` | Turns a link into a blue button |
+| `{% url 'add' %}` | Builds the link from the URL name set in `urls.py` |
+
+### View for the home page (`testapp/views.py`)
+```python
+from django.shortcuts import render
+
+def index(request):
+    return render(request, 'files/index.html')
+```
+- `render(request, 'files/index.html')` opens the template inside `template/files/`. No data is sent, because the page is static.
+
+---
+
+## Step 3: Add page (`template/files/add.html`)
+```html
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Employee</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="{% static 'main.css' %}">
+</head>
+<body>
+    <div class="container text-center">
+        <h1>Add Employee</h1>
+        <form method="POST">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <input class="btn btn-primary" type="submit" value="Add Employee">
+        </form>
+        <br>
+        <a href="{% url 'index' %}">Back to home</a>
+    </div>
+</body>
+</html>
+```
+
+| Word | Meaning |
+|---|---|
+| `method="POST"` | Sends the typed data to the server |
+| `{% csrf_token %}` | Hidden security code. Without it, Django rejects the form (403) |
+| `{{ form.as_p }}` | Prints the form fields, each in its own `<p>` |
+| `type="submit"` | The button that sends the form |
+
+### The form (`testapp/form.py`)
+```python
+from django import forms
+from .models import datapoint
+
+class data(forms.ModelForm):
+    class Meta:
+        model = datapoint
+        fields = '__all__'
+```
+- `ModelForm` builds the form from the model.
+- `Meta` tells it which model (`datapoint`) and which fields (`__all__` means every field).
+
+### View for the add page (`testapp/views.py`)
+```python
+from django.shortcuts import render, redirect
+from .form import data
+
+def add(request):
+    if request.method == 'POST':
+        form = data(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('index')
+    else:
+        form = data()
+    return render(request, 'files/add.html', {'form': form})
+```
+
+| Word | Meaning |
+|---|---|
+| `request.method == 'POST'` | The user clicked the submit button |
+| `data(request.POST)` | Fills the form with the typed data |
+| `form.is_valid()` | Checks the data against the model rules |
+| `form.save()` | Saves a new row in the table |
+| `redirect('index')` | Goes to the home page by URL name |
+| `else:` | The page was just opened (`GET`), so show an empty form |
+| `{'form': form}` | Sends the form to the template. The key must match `{{ form.as_p }}` |
+
+---
+
+## Step 4: List page (`template/files/see.html`)
+```html
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Details</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="{% static 'main.css' %}">
+</head>
+<body>
+    <div class="container text-center">
+
+        {% if employees %}
+            <h1>Employee Details</h1>
+
+            <table border="2" class="mx-auto">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Age</th>
+                        <th>Designation</th>
+                        <th>Experience</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for employee in employees %}
+                    <tr>
+                        <td>{{ employee.name }}</td>
+                        <td>{{ employee.age }}</td>
+                        <td>{{ employee.designation }}</td>
+                        <td>{{ employee.experience }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <h1>No employees found</h1>
+        {% endif %}
+
+        <br>
+        <a href="{% url 'index' %}">Back to home</a>
+    </div>
+</body>
+</html>
+```
+
+| Word | Meaning |
+|---|---|
+| `{% if employees %}` | True when the list has at least one row |
+| `{% else %}` | Runs when the list is empty |
+| `{% endif %}` | Ends the condition. Every `if` needs an `endif` |
+| `<thead>` / `<tbody>` | Separates the heading row from the data rows |
+| `{% for employee in employees %}` | Repeats the row for every employee |
+| `{{ employee.name }}` | Prints that column for the current row |
+| `{% endfor %}` | Ends the loop |
+| `class="mx-auto"` | Bootstrap class that centers the table |
+
+### View for the list page (`testapp/views.py`)
+```python
+from .models import datapoint
+
+def see(request):
+    employees = datapoint.objects.all()
+    return render(request, 'files/see.html', {'employees': employees})
+```
+
+| Word | Meaning |
+|---|---|
+| `datapoint.objects.all()` | Gets every row from the table |
+| `{'employees': employees}` | Sends the rows to the template. The key must match `{% if employees %}` and the `for` loop |
+
+### Complete `testapp/views.py`
+```python
+from django.shortcuts import render, redirect
+from .models import datapoint
+from .form import data
+
+def index(request):
+    return render(request, 'files/index.html')
+
+def see(request):
+    employees = datapoint.objects.all()
+    return render(request, 'files/see.html', {'employees': employees})
+
+def add(request):
+    if request.method == 'POST':
+        form = data(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('index')
+    else:
+        form = data()
+    return render(request, 'files/add.html', {'form': form})
+```
+
+---
+
+## Step 5: URLs
+
+Create `testapp/urls.py`:
+```python
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path('', views.index, name='index'),
+    path('add/', views.add, name='add'),
+    path('see/', views.see, name='see'),
+]
+```
+
+Update `advanced/urls.py`:
+```python
+from django.contrib import admin
+from django.urls import path, include
+
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    path('', include('testapp.urls')),
+]
+```
+
+| Word | Meaning |
+|---|---|
+| `path('', ...)` | The home page |
+| `name='add'` | The label used by `{% url 'add' %}` and `redirect('add')` |
+| `include('testapp.urls')` | Hands the app's URLs to the project, so each app owns its routes |
+
+---
+
+## Step 6: Settings (`advanced/settings.py`)
+
+Three settings must be correct:
+
+```python
+INSTALLED_APPS = [
+    ...
+    'testapp',
+]
+
+TEMPLATES = [
+    {
+        'BACKEND': 'django.template.backends.django.DjangoTemplates',
+        'DIRS': [BASE_DIR / 'template'],
+        'APP_DIRS': True,
+        ...
+    },
+]
+
+STATIC_URL = 'static/'
+STATICFILES_DIRS = [BASE_DIR / 'static']
+```
+
+| Setting | Purpose | If it is missing |
+|---|---|---|
+| `'testapp'` in `INSTALLED_APPS` | Registers the app | Model and migrations are ignored |
+| `'DIRS': [BASE_DIR / 'template']` | Tells Django where the template folder is. The name must match the folder (`template`) | `TemplateDoesNotExist` |
+| `STATIC_URL` | The URL prefix for static files | Static files cannot be served |
+| `STATICFILES_DIRS` | Tells Django to look for static files in the project's `static` folder | `main.css` gives a 404 and the page has no custom styling |
+
+---
+
+## Step 7: Styling (`static/main.css`)
+```css
+body {
+    background-color: rgb(217, 255, 0);
+    color: red;
+}
+
+h1 {
+    color: black;
+}
+
+p {
+    color: white;
+}
+
+table {
+    border: 2px solid royalblue;
+}
+
+th {
+    color: blue !important;
+}
+
+td {
+    color: black !important;
+}
+```
+
+| Rule | Effect |
+|---|---|
+| `body` | Page background and default text color |
+| `h1`, `p` | Heading and paragraph colors |
+| `table` | Blue border |
+| `th`, `td` | Heading and cell colors. `!important` forces them to beat Bootstrap's styles |
+
+---
+
+## Step 8: Run and test
+```bash
+python manage.py runserver
+```
+1. Open `http://127.0.0.1:8000/` (home page).
+2. Click **ADD**, fill the form, and submit. It returns to the home page.
+3. Click **LIST OF EMPLOYEES**. The new employee appears in the table.
+4. Before adding any data, the list page shows **No employees found**.
+
+---
+
+## What I Did
+- [x] Created the `datapoint` model and migrated it
+- [x] Built the home page with Bootstrap buttons
+- [x] Built the add page with a ModelForm
+- [x] Built the list page with `{% if %}` and `{% for %}`
+- [x] Linked static CSS using `{% load static %}` and `{% static %}`
+- [x] Configured templates and static files in `settings.py`
+- [x] Connected all pages with named URLs
+
+## Next
+Template inheritance (`{% extends %}` and `{% block %}`), so the Bootstrap and CSS links are written once instead of in every file.
